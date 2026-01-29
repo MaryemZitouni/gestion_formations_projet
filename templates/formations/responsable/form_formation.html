@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titre_page }}{% endblock %}
+{% block page_title %}{{ titre_page }}{% endblock %}
+
+{% block breadcrumb %}
+{{ block.super }}
+<li class="breadcrumb-item"><a href="{% url 'liste_formations' %}">Formations</a></li>
+<li class="breadcrumb-item active">{{ titre_page }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card card-primary">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-book"></i> 
+                    {{ titre_page }}
+                </h3>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="card-body">
+                    <!-- Informations générales -->
+                    <h4>Informations générales</h4>
+                    <hr>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.titre.id_for_label }}">
+                            {{ form.titre.label }} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.titre }}
+                        {% if form.titre.errors %}
+                            <div class="text-danger">{{ form.titre.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.description.id_for_label }}">
+                            {{ form.description.label }}
+                        </label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <div class="text-danger">{{ form.description.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.organisme.id_for_label }}">
+                                    {{ form.organisme.label }}
+                                </label>
+                                {{ form.organisme }}
+                                {% if form.organisme.errors %}
+                                    <div class="text-danger">{{ form.organisme.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.duree_jours.id_for_label }}">
+                                    {{ form.duree_jours.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.duree_jours }}
+                                {% if form.duree_jours.errors %}
+                                    <div class="text-danger">{{ form.duree_jours.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Coûts et budgets -->
+                    <h4 class="mt-4">Coûts et budgets</h4>
+                    <hr>
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="{{ form.cout_par_personne.id_for_label }}">
+                                    {{ form.cout_par_personne.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.cout_par_personne }}
+                                {% if form.cout_par_personne.errors %}
+                                    <div class="text-danger">{{ form.cout_par_personne.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="{{ form.budget_min.id_for_label }}">
+                                    {{ form.budget_min.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.budget_min }}
+                                {% if form.budget_min.errors %}
+                                    <div class="text-danger">{{ form.budget_min.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="{{ form.budget_max.id_for_label }}">
+                                    {{ form.budget_max.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.budget_max }}
+                                {% if form.budget_max.errors %}
+                                    <div class="text-danger">{{ form.budget_max.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Participants -->
+                    <h4 class="mt-4">Nombre de participants</h4>
+                    <hr>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.nb_participants_min.id_for_label }}">
+                                    {{ form.nb_participants_min.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.nb_participants_min }}
+                                {% if form.nb_participants_min.errors %}
+                                    <div class="text-danger">{{ form.nb_participants_min.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.nb_participants_max.id_for_label }}">
+                                    {{ form.nb_participants_max.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.nb_participants_max }}
+                                {% if form.nb_participants_max.errors %}
+                                    <div class="text-danger">{{ form.nb_participants_max.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statut -->
+                    <h4 class="mt-4">Statut</h4>
+                    <hr>
+
+                    <div class="form-group">
+                        <div class="custom-control custom-checkbox">
+                            {{ form.active }}
+                            <label class="custom-control-label" for="{{ form.active.id_for_label }}">
+                                {{ form.active.label }}
+                            </label>
+                        </div>
+                        {% if form.active.errors %}
+                            <div class="text-danger">{{ form.active.errors }}</div>
+                        {% endif %}
+                        <small class="form-text text-muted">
+                            Les formations inactives ne seront pas disponibles pour les nouvelles demandes.
+                        </small>
+                    </div>
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Enregistrer
+                    </button>
+                    <a href="{% url 'liste_formations' %}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Annuler
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

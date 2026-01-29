@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+
+{% block title %}Récapitulatif de la demande{% endblock %}
+{% block page_title %}Récapitulatif de votre demande{% endblock %}
+
+{% block breadcrumb %}
+{{ block.super }}
+<li class="breadcrumb-item"><a href="{% url 'dashboard_directeur' %}">Tableau de bord</a></li>
+<li class="breadcrumb-item active">Récapitulatif</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <!-- Étapes du processus -->
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 text-center">
+                        <div class="btn btn-success btn-circle">
+                            <i class="fas fa-check"></i> 1
+                        </div>
+                        <p class="mt-2">Formations</p>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <div class="btn btn-success btn-circle">
+                            <i class="fas fa-check"></i> 2
+                        </div>
+                        <p class="mt-2">Employés</p>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <div class="btn btn-primary btn-circle">
+                            <i class="fas fa-check"></i> 3
+                        </div>
+                        <p class="mt-2"><strong>Récapitulatif</strong></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if not demande.soumise %}
+        <div class="alert alert-warning">
+            <i class="icon fas fa-exclamation-triangle"></i>
+            <strong>Attention !</strong> Veuillez vérifier attentivement votre demande avant de la soumettre. 
+            Une fois soumise, vous ne pourrez plus la modifier.
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Formations sélectionnées -->
+<div class="row">
+    <div class="col-12">
+        <div class="card card-primary">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-book"></i> 
+                    Formations sélectionnées ({{ demande.lignes_formation.count }})
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead class="bg-primary">
+                            <tr>
+                                <th>Ordre</th>
+                                <th>Titre</th>
+                                <th>Organisme</th>
+                                <th>Durée</th>
+                                <th>Coût/personne</th>
+                                <th>Sous-total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ligne in demande.lignes_formation.all %}
+                            <tr>
+                                <td class="text-center">
+                                    <span class="badge badge-primary">{{ ligne.ordre }}</span>
+                                </td>
+                                <td><strong>{{ ligne.formation.titre }}</strong></td>
+                                <td>{{ ligne.formation.organisme|default:"N/A" }}</td>
+                                <td>{{ ligne.formation.duree_jours }} jour(s)</td>
+                                <td>{{ ligne.formation.cout_par_personne }} DT</td>
+                                <td>
+                                    <strong>{{ ligne.cout_total }} DT</strong>
+                                    <br>
+                                    <small class="text-muted">
+                                        ({{ ligne.formation.cout_par_personne }} DT × {{ demande.employes.count }} employés)
+                                    </small>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Employés concernés -->
+<div class="row">
+    <div class="col-12">
+        <div class="card card-success">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-users"></i> 
+                    Employés concernés ({{ demande.employes.count }})
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead class="bg-success">
+                            <tr>
+                                <th>Matricule</th>
+                                <th>Nom complet</th>
+                                <th>Direction</th>
+                                <th>Poste</th>
+                                <th>Email</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for emp_demande in demande.employes.all %}
+                            <tr>
+                                <td><strong>{{ emp_demande.employe.matricule }}</strong></td>
+                                <td>{{ emp_demande.employe.get_nom_complet }}</td>
+                                <td>{{ emp_demande.employe.direction }}</td>
+                                <td>{{ emp_demande.employe.poste|default:"N/A" }}</td>
+                                <td>{{ emp_demande.employe.email|default:"N/A" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Coût total -->
+<div class="row">
+    <div class="col-md-6 offset-md-3">
+        <div class="card card-danger">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-calculator"></i> 
+                    Coût total de la demande
+                </h3>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <tr>
+                        <td><strong>Nombre de formations :</strong></td>
+                        <td class="text-right">{{ demande.lignes_formation.count }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Nombre d'employés :</strong></td>
+                        <td class="text-right">{{ demande.employes.count }}</td>
+                    </tr>
+                    <tr class="bg-danger">
+                        <td><strong>COÛT TOTAL :</strong></td>
+                        <td class="text-right">
+                            <h3 class="text-white mb-0">{{ cout_total|floatformat:2 }} DT</h3>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Actions -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                {% if not demande.soumise %}
+                <form method="post" onsubmit="return confirm('Êtes-vous sûr de vouloir soumettre cette demande ? Vous ne pourrez plus la modifier après.')">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="fas fa-paper-plane"></i> Soumettre la demande
+                    </button>
+                    <a href="{% url 'selectionner_employes' demande.id %}" class="btn btn-warning btn-lg">
+                        <i class="fas fa-edit"></i> Modifier les employés
+                    </a>
+                    <a href="{% url 'selectionner_formations' demande.id %}" class="btn btn-info btn-lg">
+                        <i class="fas fa-edit"></i> Modifier les formations
+                    </a>
+                    <a href="{% url 'dashboard_directeur' %}" class="btn btn-secondary btn-lg">
+                        <i class="fas fa-times"></i> Annuler
+                    </a>
+                </form>
+                {% else %}
+                <div class="alert alert-success">
+                    <i class="icon fas fa-check-circle"></i>
+                    <strong>Demande soumise !</strong> Votre demande a été envoyée avec succès.
+                </div>
+                <a href="{% url 'detail_demande' demande.id %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-eye"></i> Voir les détails
+                </a>
+                <a href="{% url 'dashboard_directeur' %}" class="btn btn-secondary btn-lg">
+                    <i class="fas fa-arrow-left"></i> Retour au tableau de bord
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.btn-circle {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    font-size: 20px;
+    font-weight: bold;
+    line-height: 30px;
+    cursor: default;
+}
+</style>
+{% endblock %}

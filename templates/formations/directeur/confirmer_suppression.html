@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirmer la suppression{% endblock %}
+{% block page_title %}Confirmer la suppression de la demande{% endblock %}
+
+{% block breadcrumb %}
+{{ block.super }}
+<li class="breadcrumb-item"><a href="{% url 'dashboard_directeur' %}">Tableau de bord</a></li>
+<li class="breadcrumb-item"><a href="{% url 'detail_demande' demande.id %}">Demande #{{ demande.id }}</a></li>
+<li class="breadcrumb-item active">Suppression</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card card-danger">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-exclamation-triangle"></i> 
+                    Attention : Suppression définitive
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-danger">
+                    <h5><i class="icon fas fa-ban"></i> Êtes-vous sûr(e) ?</h5>
+                    Cette action est <strong>irréversible</strong>. La demande sera définitivement supprimée.
+                </div>
+
+                <h4>Informations de la demande à supprimer :</h4>
+                
+                <dl class="row">
+                    <dt class="col-sm-4">N° de demande :</dt>
+                    <dd class="col-sm-8">{{ demande.id }}</dd>
+
+                    <dt class="col-sm-4">Date de création :</dt>
+                    <dd class="col-sm-8">{{ demande.date_creation|date:"d/m/Y à H:i" }}</dd>
+
+                    <dt class="col-sm-4">Nombre de formations :</dt>
+                    <dd class="col-sm-8">{{ demande.lignes_formation.count }}</dd>
+
+                    <dt class="col-sm-4">Nombre d'employés :</dt>
+                    <dd class="col-sm-8">{{ demande.employes.count }}</dd>
+
+                    <dt class="col-sm-4">Statut :</dt>
+                    <dd class="col-sm-8">
+                        {% if demande.soumise %}
+                            <span class="badge badge-success">Soumise</span>
+                        {% else %}
+                            <span class="badge badge-secondary">Brouillon</span>
+                        {% endif %}
+                    </dd>
+                </dl>
+
+                {% if demande.soumise %}
+                <div class="alert alert-warning">
+                    <i class="icon fas fa-info"></i>
+                    <strong>Note :</strong> Cette demande a déjà été soumise. Elle ne peut normalement pas être supprimée.
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                {% if not demande.soumise %}
+                <form method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-lg">
+                        <i class="fas fa-trash"></i> Oui, supprimer définitivement
+                    </button>
+                </form>
+                {% endif %}
+                <a href="{% url 'detail_demande' demande.id %}" class="btn btn-secondary btn-lg">
+                    <i class="fas fa-arrow-left"></i> Non, retour
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

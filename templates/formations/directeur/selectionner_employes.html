@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}Sélection des employés{% endblock %}
+{% block page_title %}Nouvelle demande - Sélection des employés{% endblock %}
+
+{% block breadcrumb %}
+{{ block.super }}
+<li class="breadcrumb-item"><a href="{% url 'dashboard_directeur' %}">Tableau de bord</a></li>
+<li class="breadcrumb-item active">Sélection des employés</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <!-- Étapes du processus -->
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 text-center">
+                        <div class="btn btn-success btn-circle">
+                            <i class="fas fa-check"></i> 1
+                        </div>
+                        <p class="mt-2">Formations</p>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <div class="btn btn-primary btn-circle">
+                            <i class="fas fa-check"></i> 2
+                        </div>
+                        <p class="mt-2"><strong>Employés</strong></p>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <div class="btn btn-secondary btn-circle">3</div>
+                        <p class="mt-2">Récapitulatif</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulaire de sélection -->
+        <div class="card card-success">
+            <div class="card-header">
+                <h3 class="card-title">Sélectionnez les employés (entre 2 et 10)</h3>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="icon fas fa-info"></i>
+                        <strong>Information :</strong> Vous devez sélectionner entre 2 et 10 employés de votre direction.
+                    </div>
+
+                    {% if form.employes.errors %}
+                        <div class="alert alert-danger">
+                            {{ form.employes.errors }}
+                        </div>
+                    {% endif %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <!-- Liste des employés avec cases à cocher -->
+                    <div class="form-group">
+                        <label>{{ form.employes.label }}</label>
+                        <div class="row">
+                            {% for checkbox in form.employes %}
+                            <div class="col-md-6 mb-3">
+                                <div class="custom-control custom-checkbox">
+                                    {{ checkbox.tag }}
+                                    <label class="custom-control-label" for="{{ checkbox.id_for_label }}">
+                                        <strong>{{ checkbox.choice_label.matricule }}</strong> - 
+                                        {{ checkbox.choice_label.get_nom_complet }}
+                                        <br>
+                                        <small class="text-muted">
+                                            {{ checkbox.choice_label.poste|default:"N/A" }} - 
+                                            {{ checkbox.choice_label.direction }}
+                                        </small>
+                                    </label>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-arrow-right"></i> Suivant : Récapitulatif
+                    </button>
+                    <a href="{% url 'selectionner_formations' demande.id %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Retour
+                    </a>
+                    <a href="{% url 'dashboard_directeur' %}" class="btn btn-danger float-right">
+                        <i class="fas fa-times"></i> Annuler
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.btn-circle {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    font-size: 20px;
+    font-weight: bold;
+    line-height: 30px;
+    cursor: default;
+}
+.custom-control-label {
+    cursor: pointer;
+    padding-left: 10px;
+}
+</style>
+{% endblock %}

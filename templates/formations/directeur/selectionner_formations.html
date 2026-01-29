@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Sélection des formations{% endblock %}
+{% block page_title %}Nouvelle demande - Sélection des formations{% endblock %}
+
+{% block breadcrumb %}
+{{ block.super }}
+<li class="breadcrumb-item"><a href="{% url 'dashboard_directeur' %}">Tableau de bord</a></li>
+<li class="breadcrumb-item active">Sélection des formations</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <!-- Étapes du processus -->
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 text-center">
+                        <div class="btn btn-primary btn-circle">
+                            <i class="fas fa-check"></i> 1
+                        </div>
+                        <p class="mt-2"><strong>Formations</strong></p>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <div class="btn btn-secondary btn-circle">2</div>
+                        <p class="mt-2">Employés</p>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <div class="btn btn-secondary btn-circle">3</div>
+                        <p class="mt-2">Récapitulatif</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulaire de sélection -->
+        <div class="card card-primary">
+            <div class="card-header">
+                <h3 class="card-title">Sélectionnez les formations (maximum 3)</h3>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="icon fas fa-info"></i>
+                        <strong>Information :</strong> Vous pouvez sélectionner entre 1 et 3 formations différentes. La première formation est obligatoire.
+                    </div>
+
+                    <!-- Formation 1 (obligatoire) -->
+                    <div class="form-group">
+                        <label for="{{ form.formation_1.id_for_label }}">
+                            {{ form.formation_1.label }} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.formation_1 }}
+                        {% if form.formation_1.errors %}
+                            <div class="text-danger">{{ form.formation_1.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Formation 2 (optionnelle) -->
+                    <div class="form-group">
+                        <label for="{{ form.formation_2.id_for_label }}">{{ form.formation_2.label }}</label>
+                        {{ form.formation_2 }}
+                        {% if form.formation_2.errors %}
+                            <div class="text-danger">{{ form.formation_2.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Formation 3 (optionnelle) -->
+                    <div class="form-group">
+                        <label for="{{ form.formation_3.id_for_label }}">{{ form.formation_3.label }}</label>
+                        {{ form.formation_3 }}
+                        {% if form.formation_3.errors %}
+                            <div class="text-danger">{{ form.formation_3.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-arrow-right"></i> Suivant : Sélection des employés
+                    </button>
+                    <a href="{% url 'dashboard_directeur' %}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Annuler
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.btn-circle {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    font-size: 20px;
+    font-weight: bold;
+    line-height: 30px;
+    cursor: default;
+}
+</style>
+{% endblock %}

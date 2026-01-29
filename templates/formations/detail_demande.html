@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+
+{% block title %}Détail de la demande #{{ demande.id }}{% endblock %}
+{% block page_title %}Demande de formation #{{ demande.id }}{% endblock %}
+
+{% block breadcrumb %}
+{{ block.super }}
+{% if user.est_directeur %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard_directeur' %}">Tableau de bord</a></li>
+{% else %}
+<li class="breadcrumb-item"><a href="{% url 'liste_demandes_responsable' %}">Demandes</a></li>
+{% endif %}
+<li class="breadcrumb-item active">Demande #{{ demande.id }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Informations générales -->
+    <div class="col-md-6">
+        <div class="card card-primary">
+            <div class="card-header">
+                <h3 class="card-title">Informations générales</h3>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-4">N° de demande:</dt>
+                    <dd class="col-sm-8">{{ demande.id }}</dd>
+
+                    <dt class="col-sm-4">Directeur:</dt>
+                    <dd class="col-sm-8">{{ demande.directeur.get_full_name }}</dd>
+
+                    <dt class="col-sm-4">Direction:</dt>
+                    <dd class="col-sm-8">{{ demande.directeur.direction|default:"Non spécifiée" }}</dd>
+
+                    <dt class="col-sm-4">Date de création:</dt>
+                    <dd class="col-sm-8">{{ demande.date_creation|date:"d/m/Y à H:i" }}</dd>
+
+                    {% if demande.date_soumission %}
+                    <dt class="col-sm-4">Date de soumission:</dt>
+                    <dd class="col-sm-8">{{ demande.date_soumission|date:"d/m/Y à H:i" }}</dd>
+                    {% endif %}
+
+                    <dt class="col-sm-4">Statut:</dt>
+                    <dd class="col-sm-8">
+                        {% if demande.statut == 'ENVOYEE' %}
+                            <span class="badge badge-info">{{ demande.get_statut_display }}</span>
+                        {% elif demande.statut == 'EN_COURS' %}
+                            <span class="badge badge-warning">{{ demande.get_statut_display }}</span>
+                        {% else %}
+                            <span class="badge badge-success">{{ demande.get_statut_display }}</span>
+                        {% endif %}
+                    </dd>
+
+                    <dt class="col-sm-4">Soumise:</dt>
+                    <dd class="col-sm-8">
+                        {% if demande.soumise %}
+                            <span class="badge badge-success"><i class="fas fa-check"></i> Oui</span>
+                        {% else %}
+                            <span class="badge badge-secondary"><i class="fas fa-times"></i> Non</span>
+                        {% endif %}
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="col-md-6">
+        <div class="card card-warning">
+            <div class="card-header">
+                <h3 class="card-title">Actions</h3>
+            </div>
+            <div class="card-body">
+                {% if user.est_directeur %}
+                    {% if not demande.soumise %}
+                    <a href="{% url 'selectionner_formations' demande.id %}" class="btn btn-warning btn-block">
+                        <i class="fas fa-edit"></i> Modifier la demande
+                    </a>
+                    <a href="{% url 'recapitulatif_demande' demande.id %}" class="btn btn-primary btn-block">
+                        <i class="fas fa-paper-plane"></i> Soumettre la demande
+                    </a>
+                    <a href="{% url 'supprimer_demande' demande.id %}" class="btn btn-danger btn-block" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette demande ?')">
+                        <i class="fas fa-trash"></i> Supprimer la demande
+                    </a>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-lock"></i> Cette demande est soumise et ne peut plus être modifiée.
+                    </div>
+                    {% endif %}
+                {% endif %}
+
+                {% if demande.soumise %}
+                <a href="{% url 'exporter_demande_pdf' demande.id %}" class="btn btn-success btn-block">
+                    <i class="fas fa-file-pdf"></i> Télécharger le PDF
+                </a>
+                {% endif %}
+
+                {% if user.est_responsable or user.est_admin %}
+                <a href="{% url 'traiter_demande' demande.id %}" class="btn btn-primary btn-block">
+                    <i class="fas fa-cog"></i> Traiter la demande
+                </a>
+                {% endif %}
+
+                <a href="{% if user.est_directeur %}{% url 'dashboard_directeur' %}{% else %}{% url 'liste_demandes_responsable' %}{% endif %}" class="btn btn-secondary btn-block">
+                    <i class="fas fa-arrow-left"></i> Retour
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Formations demandées -->
+<div class="row">
+    <div class="col-12">
+        <div class="card card-info">
+            <div class="card-header">
+                <h3 class="card-title">Formations demandées ({{ demande.lignes_formation.count }})</h3>
+            </div>
+            <div class="card-body">
+                {% if demande.lignes_formation.all %}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th>Ordre</th>
+                                <th>Titre</th>
+                                <th>Organisme</th>
+                                <th>Durée</th>
+                                <th>Coût/personne</th>
+                                <th>Participants</th>
+                                <th>Coût total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ligne in demande.lignes_formation.all %}
+                            <tr>
+                                <td>{{ ligne.ordre }}</td>
+                                <td>{{ ligne.formation.titre }}</td>
+                                <td>{{ ligne.formation.organisme|default:"N/A" }}</td>
+                                <td>{{ ligne.formation.duree_jours }} jour(s)</td>
+                                <td>{{ ligne.formation.cout_par_personne }} DT</td>
+                                <td>{{ demande.employes.count }}</td>
+                                <td><strong>{{ ligne.cout_total }} DT</strong></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-warning">
+                    <i class="icon fas fa-exclamation-triangle"></i> Aucune formation sélectionnée.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Employés concernés -->
+<div class="row">
+    <div class="col-12">
+        <div class="card card-success">
+            <div class="card-header">
+                <h3 class="card-title">Employés concernés ({{ demande.employes.count }})</h3>
+            </div>
+            <div class="card-body">
+                {% if demande.employes.all %}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th>Matricule</th>
+                                <th>Nom</th>
+                                <th>Prénom</th>
+                                <th>Direction</th>
+                                <th>Poste</th>
+                                <th>Email</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for emp_demande in demande.employes.all %}
+                            <tr>
+                                <td>{{ emp_demande.employe.matricule }}</td>
+                                <td>{{ emp_demande.employe.nom }}</td>
+                                <td>{{ emp_demande.employe.prenom }}</td>
+                                <td>{{ emp_demande.employe.direction }}</td>
+                                <td>{{ emp_demande.employe.poste|default:"N/A" }}</td>
+                                <td>{{ emp_demande.employe.email|default:"N/A" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-warning">
+                    <i class="icon fas fa-exclamation-triangle"></i> Aucun employé sélectionné.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Coût total et commentaire -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="card card-danger">
+            <div class="card-header">
+                <h3 class="card-title">Coût total</h3>
+            </div>
+            <div class="card-body">
+                <h3 class="text-center">
+                    <strong>{{ cout_total|floatformat:2 }} DT</strong>
+                </h3>
+                <p class="text-center text-muted">
+                    {{ demande.lignes_formation.count }} formation(s) × {{ demande.employes.count }} employé(s)
+                </p>
+            </div>
+        </div>
+    </div>
+
+    {% if demande.commentaire_responsable %}
+    <div class="col-md-6">
+        <div class="card card-secondary">
+            <div class="card-header">
+                <h3 class="card-title">Commentaire du responsable</h3>
+            </div>
+            <div class="card-body">
+                <p>{{ demande.commentaire_responsable }}</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

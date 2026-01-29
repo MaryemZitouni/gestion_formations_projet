@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+
+{% block title %}Tableau de bord - Responsable{% endblock %}
+{% block page_title %}Tableau de bord - Responsable de Formation{% endblock %}
+
+{% block breadcrumb %}
+{{ block.super }}
+<li class="breadcrumb-item active">Tableau de bord</li>
+{% endblock %}
+
+{% block content %}
+<!-- Info boxes -->
+<div class="row">
+    <div class="col-lg-3 col-6">
+        <div class="small-box bg-info">
+            <div class="inner">
+                <h3>{{ total_demandes }}</h3>
+                <p>Demandes totales</p>
+            </div>
+            <div class="icon">
+                <i class="fas fa-file-alt"></i>
+            </div>
+            <a href="{% url 'liste_demandes_responsable' %}" class="small-box-footer">
+                Voir toutes <i class="fas fa-arrow-circle-right"></i>
+            </a>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-6">
+        <div class="small-box bg-primary">
+            <div class="inner">
+                <h3>{{ demandes_envoyees }}</h3>
+                <p>Nouvelles demandes</p>
+            </div>
+            <div class="icon">
+                <i class="fas fa-inbox"></i>
+            </div>
+            <a href="{% url 'liste_demandes_responsable' %}?statut=ENVOYEE" class="small-box-footer">
+                Consulter <i class="fas fa-arrow-circle-right"></i>
+            </a>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-6">
+        <div class="small-box bg-warning">
+            <div class="inner">
+                <h3>{{ demandes_en_cours }}</h3>
+                <p>En cours de traitement</p>
+            </div>
+            <div class="icon">
+                <i class="fas fa-spinner"></i>
+            </div>
+            <a href="{% url 'liste_demandes_responsable' %}?statut=EN_COURS" class="small-box-footer">
+                Consulter <i class="fas fa-arrow-circle-right"></i>
+            </a>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-6">
+        <div class="small-box bg-success">
+            <div class="inner">
+                <h3>{{ demandes_traitees }}</h3>
+                <p>Demandes traitées</p>
+            </div>
+            <div class="icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <a href="{% url 'liste_demandes_responsable' %}?statut=TRAITEE" class="small-box-footer">
+                Consulter <i class="fas fa-arrow-circle-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Ressources -->
+<div class="row">
+    <div class="col-lg-6 col-6">
+        <div class="small-box bg-teal">
+            <div class="inner">
+                <h3>{{ total_formations }}</h3>
+                <p>Formations disponibles</p>
+            </div>
+            <div class="icon">
+                <i class="fas fa-book"></i>
+            </div>
+            <a href="{% url 'liste_formations' %}" class="small-box-footer">
+                Gérer <i class="fas fa-arrow-circle-right"></i>
+            </a>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 col-6">
+        <div class="small-box bg-purple">
+            <div class="inner">
+                <h3>{{ total_employes }}</h3>
+                <p>Employés enregistrés</p>
+            </div>
+            <div class="icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <a href="{% url 'liste_employes' %}" class="small-box-footer">
+                Gérer <i class="fas fa-arrow-circle-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Dernières demandes -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Dernières demandes de formation</h3>
+                <div class="card-tools">
+                    <a href="{% url 'liste_demandes_responsable' %}" class="btn btn-tool">
+                        <i class="fas fa-eye"></i> Voir toutes
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                {% if dernieres_demandes %}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                <th>N°</th>
+                                <th>Directeur</th>
+                                <th>Direction</th>
+                                <th>Date</th>
+                                <th>Statut</th>
+                                <th>Formations</th>
+                                <th>Employés</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for demande in dernieres_demandes %}
+                            <tr>
+                                <td>{{ demande.id }}</td>
+                                <td>{{ demande.directeur.get_full_name }}</td>
+                                <td>{{ demande.directeur.direction|default:"N/A" }}</td>
+                                <td>{{ demande.date_creation|date:"d/m/Y" }}</td>
+                                <td>
+                                    {% if demande.statut == 'ENVOYEE' %}
+                                        <span class="badge badge-info">{{ demande.get_statut_display }}</span>
+                                    {% elif demande.statut == 'EN_COURS' %}
+                                        <span class="badge badge-warning">{{ demande.get_statut_display }}</span>
+                                    {% else %}
+                                        <span class="badge badge-success">{{ demande.get_statut_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">{{ demande.lignes_formation.count }}</td>
+                                <td class="text-center">{{ demande.employes.count }}</td>
+                                <td>
+                                    <a href="{% url 'detail_demande' demande.id %}" class="btn btn-sm btn-info" title="Voir">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{% url 'traiter_demande' demande.id %}" class="btn btn-sm btn-primary" title="Traiter">
+                                        <i class="fas fa-cog"></i>
+                                    </a>
+                                    <a href="{% url 'exporter_demande_pdf' demande.id %}" class="btn btn-sm btn-success" title="PDF">
+                                        <i class="fas fa-file-pdf"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    <i class="icon fas fa-info"></i> Aucune demande de formation pour le moment.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Liens rapides -->
+<div class="row">
+    <div class="col-md-4">
+        <div class="card card-outline card-primary">
+            <div class="card-header">
+                <h3 class="card-title">Gestion des demandes</h3>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><a href="{% url 'liste_demandes_responsable' %}"><i class="fas fa-angle-right"></i> Toutes les demandes</a></li>
+                    <li><a href="{% url 'liste_demandes_responsable' %}?statut=ENVOYEE"><i class="fas fa-angle-right"></i> Nouvelles demandes</a></li>
+                    <li><a href="{% url 'liste_demandes_responsable' %}?statut=EN_COURS"><i class="fas fa-angle-right"></i> Demandes en cours</a></li>
+                    <li><a href="{% url 'liste_demandes_responsable' %}?statut=TRAITEE"><i class="fas fa-angle-right"></i> Demandes traitées</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card card-outline card-success">
+            <div class="card-header">
+                <h3 class="card-title">Gestion des formations</h3>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><a href="{% url 'liste_formations' %}"><i class="fas fa-angle-right"></i> Liste des formations</a></li>
+                    <li><a href="{% url 'creer_formation' %}"><i class="fas fa-angle-right"></i> Créer une formation</a></li>
+                    <li><a href="{% url 'liste_formations' %}?actif=1"><i class="fas fa-angle-right"></i> Formations actives</a></li>
+                    <li><a href="{% url 'liste_formations' %}?actif=0"><i class="fas fa-angle-right"></i> Formations inactives</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card card-outline card-warning">
+            <div class="card-header">
+                <h3 class="card-title">Gestion des employés</h3>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><a href="{% url 'liste_employes' %}"><i class="fas fa-angle-right"></i> Liste des employés</a></li>
+                    <li><a href="{% url 'creer_employe' %}"><i class="fas fa-angle-right"></i> Créer un employé</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
